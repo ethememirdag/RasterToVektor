@@ -7,10 +7,8 @@ venv/
 # --- Ic ice acilmis bos PyCharm projesi (kullanilmiyor) ---
 vektortoraster/
 
-# --- PyCharm (kisisel ayarlar; proje ayarlari paylasilabilir) ---
-.idea/workspace.xml
-.idea/shelf/
-.idea/usage.statistics.xml
+# --- PyCharm ayarlari (bilgisayara ozel) ---
+.idea/
 
 # --- Buyuk veri: GitHub'a gitmez, scriptle yeniden uretilir ---
 data/raw/*
