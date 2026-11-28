@@ -1,0 +1,31 @@
+# --- Python ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# --- Ic ice acilmis bos PyCharm projesi (kullanilmiyor) ---
+vektortoraster/
+
+# --- PyCharm (kisisel ayarlar; proje ayarlari paylasilabilir) ---
+.idea/workspace.xml
+.idea/shelf/
+.idea/usage.statistics.xml
+
+# --- Buyuk veri: GitHub'a gitmez, scriptle yeniden uretilir ---
+data/raw/*
+data/processed/*
+!data/**/.gitkeep
+*.tif
+*.tiff
+*.aux.xml
+*.ovr
+
+# --- Derin ogrenme model agirliklari (buyuk) ---
+*.pth
+*.pt
+*.ckpt
+models/
+
+# --- Jupyter ---
+.ipynb_checkpoints/

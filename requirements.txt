@@ -1,0 +1,9 @@
+rasterio
+pystac-client
+planetary-computer
+numpy
+shapely
+geopandas
+scikit-image
+scikit-learn
+matplotlib
