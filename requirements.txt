@@ -2,6 +2,7 @@ rasterio
 pystac-client
 planetary-computer
 numpy
+scipy
 shapely
 geopandas
 scikit-image
