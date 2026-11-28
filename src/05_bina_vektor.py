@@ -49,6 +49,17 @@ SADE_TOLERANS_M = 0.75   # Douglas-Peucker: bundan az sapan koseler silinir (~2.
 DIKDORTGEN_IOU_MIN = 0.80  # dikdortgen ile poligonun ortusmesi bundan buyukse -> dikdortgen kullan
 MIN_ALAN_M2 = 30         # vektorlestirmeden sonra da kucukleri ele
 
+
+def gorsel_kaydet(yol, **kwargs):
+    """PNG'yi kaydeder. Dosya o an baska bir programda acik/kilitliyse
+    (resim goruntuleyici, PyCharm onizleme, antivirus taramasi) script
+    COKMEZ; uyari verip devam eder. Vektor ciktisi zaten kaydedilmis olur."""
+    try:
+        plt.savefig(yol, **kwargs)
+    except OSError as hata:
+        print(f"UYARI: {yol.name} kaydedilemedi ({hata.strerror}). "
+              f"Dosya baska bir programda acik olabilir; kapatip tekrar calistir.")
+
 # ---------------------------------------------------------------------------
 # 1) Raster -> poligon
 # ---------------------------------------------------------------------------
@@ -119,7 +130,11 @@ print(final[["alan_m2", "cevre_m", "kompaktlik", "kose_sayisi"]].describe().roun
 # 5) GeoPackage'a yaz (3 katman, ayni dosya)
 # ---------------------------------------------------------------------------
 if CIKTI.exists():
-    CIKTI.unlink()          # her calistirmada temiz dosya
+    try:
+        CIKTI.unlink()      # her calistirmada temiz dosya
+    except PermissionError:
+        raise SystemExit(f"\nHATA: {CIKTI.name} baska bir programda acik (QGIS / Global Mapper?).\n"
+                         f"Dosyayi o programda kapatip scripti tekrar calistir.")
 ham.to_file(CIKTI, layer="binalar_ham", driver="GPKG")
 sade.to_file(CIKTI, layer="binalar_sade", driver="GPKG")
 final.to_file(CIKTI, layer="binalar", driver="GPKG")
@@ -168,7 +183,7 @@ for a, (gdf, baslik, renk) in zip(ax, [
     a.set_title(f"{baslik}\nort. {ort_kose:.0f} kose/bina")
     a.set_xticks([]), a.set_yticks([])
 plt.tight_layout()
-plt.savefig(FIG / "a5_1_vektorlestirme_adimlari.png", dpi=90)
+gorsel_kaydet(FIG / "a5_1_vektorlestirme_adimlari.png", dpi=90)
 
 fig, ax = plt.subplots(figsize=(13, 12))
 ax.imshow(rgb, extent=kapsam)
@@ -181,7 +196,7 @@ ax.ticklabel_format(useOffset=False, style="plain")   # 3.78e6 yerine tam koordi
 ax.set_xlabel("Dogu (m, UTM 17N)")
 ax.set_ylabel("Kuzey (m)")
 plt.tight_layout()
-plt.savefig(FIG / "a5_2_binalar.png", dpi=90)
+gorsel_kaydet(FIG / "a5_2_binalar.png", dpi=90)
 
 print(f"Gorseller kaydedildi: {FIG}")
 plt.show()
