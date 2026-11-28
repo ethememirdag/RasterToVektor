@@ -1,4 +1,4 @@
-# RasterToVektor — NAIP Görüntüsünden Bina ve Yol Çıkarımı
+﻿# RasterToVektor — NAIP Görüntüsünden Bina ve Yol Çıkarımı
 
 Yüksek lisans tez çalışması: Python ile yüksek çözünürlüklü hava görüntüsünden (NAIP) binaları **poligon**, yolları **çizgi** olarak otomatik çıkarmak. Sonuç klasik yöntemler, makine öğrenmesi (ML) ve derin öğrenme (DL) ile karşılaştırılacak.
 
@@ -39,12 +39,12 @@ RasterToVektor/
 | # | Script | Ne yapılır | Neden |
 |---|---|---|---|
 | A1 | `01_naip_indir.py` ✅ | STAC araması yapılır, COG'dan sadece AOI penceresi okunur | Büyük karonun tamamı indirilmez. Bugün sektör standardı bu |
-| A2 | `02_veri_tanima.py` | Bant istatistikleri, histogramlar, RGB/NIR görselleri | Eşik değerlerini tahmin ederek değil, veriye bakarak seçmek için |
-| A3 | `03_kural_siniflandirma.py` | Parlaklık, renk ve doku eşikleriyle bina / yol / bitki / diğer maskesi | En basit, tamamen açıklanabilir temel yöntem (baseline) |
-| A4 | `04_maske_temizleme.py` | Morfoloji: açma/kapama, küçük nesne silme, delik doldurma | Gürültülü maske binlerce anlamsız minik poligon üretir |
-| A5 | `05_bina_vektor.py` | `rasterio.features.shapes` → poligon, ardından alan filtresi, sadeleştirme, dikdörtgenleştirme | Bina bir **alandır** |
-| A6 | `06_yol_vektor.py` | `skeletonize` → orta hat → `LineString` | Yol bir **ağdır**. Poligon değil, orta hat çizgisi gerekir |
-| A7 | → `outputs/vectors/` | `binalar.gpkg`, `yollar.gpkg` | **İlk somut vektör çıktı** |
+| A2 | `02_veri_tanima.py` ✅ | Bant istatistikleri, histogramlar, RGB/NIR görselleri | Eşik değerlerini tahmin ederek değil, veriye bakarak seçmek için |
+| A3 | `03_kural_siniflandirma.py` ✅ | Parlaklık, renk ve doku eşikleriyle bina / yol / bitki / diğer maskesi | En basit, tamamen açıklanabilir temel yöntem (baseline) |
+| A4 | `04_maske_temizleme.py` ✅ | Morfoloji: açma/kapama, küçük nesne silme, delik doldurma | Gürültülü maske binlerce anlamsız minik poligon üretir |
+| A5 | `05_bina_vektor.py` ✅ | `rasterio.features.shapes` → poligon, ardından alan filtresi, sadeleştirme, dikdörtgenleştirme | Bina bir **alandır** |
+| A6 | `06_yol_vektor.py` ✅ | `skeletonize` → orta hat → `LineString` | Yol bir **ağdır**. Poligon değil, orta hat çizgisi gerekir |
+| A7 | → `outputs/vectors/` ✅ | `binalar.gpkg`, `yollar.gpkg` | **İlk somut vektör çıktı** |
 
 ### Bölüm B — Makine Öğrenmesi (ML)
 | # | Ne yapılır | Neden |
