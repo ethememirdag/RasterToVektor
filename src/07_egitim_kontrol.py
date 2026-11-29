@@ -35,7 +35,7 @@ import x                 -> x kutuphanesini yukle. Kullanirken x.fonksiyon() yaz
 import x as y            -> takma adla yukle: "import numpy as np" -> np.mean()
 from x import y          -> x'in icinden SADECE y'yi al, dogrudan y() diye kullan.
 
-degisken = deger         -> atama. SQL'deki gibi "=" esitlik testi DEGIL; test "==" dir.
+degisken = deger         -> atama. SQL'deki gibi "=" esitlik testi DEGIL; Karşılaştırma operatörü "==" dir.
 BUYUK_HARF = 0.3         -> Python'da sabit (degismeyecek parametre) gelenegi.
                             Teknik farki yok; okuyana "bunu ayarlayabilirsin" der.
 
@@ -185,10 +185,10 @@ DENGESIZLIK_MAX = 10                 # en kalabalik / en az sinif orani bunu asa
 # Sozluk: kod -> (ad, renk). Yol rengi A3'te acik gri (#e8e8e8) idi; beyaz grafik
 # zemininde gorunmedigi icin burada koyu gri kullaniyoruz.
 SINIFLAR = {
-    0: ("Diger (kuru cim/toprak)", "#c2a861"),
+    0: ("Diger (araba)", "#c2a861"),
     1: ("Bitki", "#2e8b3a"),
     2: ("Bina (cati)", "#c0392b"),
-    3: ("Golge / su", "#1f3b73"),
+    3: ("su", "#1f3b73"),
     4: ("Yol / beton", "#8c8c8c"),
 }
 BANT_ADLARI = ["R", "G", "B", "NIR"]   # NAIP bant sirasi (A2'de gormustuk)
