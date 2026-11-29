@@ -38,7 +38,7 @@ from scipy import ndimage as ndi
 
 ROOT = Path(__file__).resolve().parent.parent
 GIRDI = ROOT / "data" / "raw" / "naip_aoi.tif"
-CIKTI = ROOT / "data" / "processed" / "siniflandirma_kural.tif"
+CIKTI = ROOT / "data" / "processed" / "kural" / "siniflandirma.tif"   # B3: yonteme gore klasor
 FIG = ROOT / "outputs" / "figures"
 CIKTI.parent.mkdir(parents=True, exist_ok=True)
 FIG.mkdir(parents=True, exist_ok=True)

@@ -1,4 +1,4 @@
-"""
+﻿"""
 ADIM A4 - Maske temizleme (matematiksel morfoloji + nesne ayirma)
 =================================================================
 Amac: A3'un urettigi gurultulu sinif rasterindan, vektore cevrilmeye HAZIR
@@ -30,6 +30,7 @@ Cikti:
   outputs/figures/a4_1_bina_adimlar.png
   outputs/figures/a4_2_sonuc.png
 """
+import sys
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -39,11 +40,35 @@ from scipy import ndimage as ndi
 from skimage import color, feature, measure, morphology, segmentation
 
 ROOT = Path(__file__).resolve().parent.parent
-GIRDI_SINIF = ROOT / "data" / "processed" / "siniflandirma_kural.tif"
+
+# ---------------------------------------------------------------------------
+# YONTEM SECIMI  (B3'te eklendi - "refactoring")
+# ---------------------------------------------------------------------------
+# Bu script artik HANGI siniflandirmayi temizleyecegini bir parametreden okur:
+#   "kural" -> A3'un kural tabanli sonucu  (data/processed/kural/siniflandirma.tif)
+#   "rf"    -> B2'nin Random Forest sonucu (data/processed/rf/siniflandirma.tif)
+# Boylece ayni temizleme kodu iki yonteme de AYNEN uygulanir -> adil karsilastirma.
+#
+# sys.argv = scripti calistirirken yazilan kelimelerin listesi.
+#   "python 04_maske_temizleme.py kural"  ->  sys.argv = ["04_maske_temizleme.py", "kural"]
+#   sys.argv[0] her zaman scriptin adi; [1] ilk parametre.
+#   Parametre verilmezse (PyCharm'da yesil oka basinca) len(sys.argv) == 1 -> varsayilan "rf".
+# PyCharm'da parametre vermek: Run > Edit Configurations... > "Script parameters" kutusu.
+# Ya da asagidaki "rf" kelimesini "kural" yapip calistir. Ikisi de olur.
+YONTEM = sys.argv[1] if len(sys.argv) > 1 else "rf"
+if YONTEM not in ("kural", "rf", "sam"):
+    raise SystemExit(f"HATA: bilinmeyen yontem '{YONTEM}'. kural / rf / sam olmali.")
+
+ISLENMIS = ROOT / "data" / "processed" / YONTEM      # .../processed/rf
+GIRDI_SINIF = ISLENMIS / "siniflandirma.tif"
 GIRDI_RGB = ROOT / "data" / "raw" / "naip_aoi.tif"
-CIKTI_BINA = ROOT / "data" / "processed" / "bina_etiket.tif"
-CIKTI_YOL = ROOT / "data" / "processed" / "yol_maske.tif"
+CIKTI_BINA = ISLENMIS / "bina_etiket.tif"
+CIKTI_YOL = ISLENMIS / "yol_maske.tif"
 FIG = ROOT / "outputs" / "figures"
+# Gorsel adi eki: kural icin eski adlar korunur (ANLATIM_Bolum_A.md o adlara bagli),
+# diger yontemlerde sona "_rf" eklenir:  a4_2_sonuc.png  /  a4_2_sonuc_rf.png
+EK = "" if YONTEM == "kural" else f"_{YONTEM}"
+print(f">>> YONTEM = {YONTEM}   (girdi: {GIRDI_SINIF.relative_to(ROOT)})\n")
 
 # ---------------------------------------------------------------------------
 # PARAMETRELER  (metre cinsinden dusunup piksele ceviriyoruz: 1 piksel = 0.3 m)
@@ -57,7 +82,13 @@ BINA_ACMA_R = 3            # px: ince kopruleri kes, kenar puruzlerini temizle
 BINA_MIN_M2 = 30           # m2: bundan kucuk parcalar bina degildir (arac, kulube)
 SERIT_UZUNLUK_M = 100      # m: bundan uzun ...
 SERIT_SOLIDITY = 0.6       # ... ve bundan "daginik" olan parca bina degil, YOLDUR
-WS_MIN_MESAFE_PX = 15      # px (4.5 m): iki bina merkezi en az bu kadar uzak olmali
+SEKIL_FILTRESI_ACIK = YONTEM == "kural"
+# ^ Sekil filtresi A3'un ozel bir hatasini (koyu asfaltin "cati" sanilmasi) duzeltmek
+#   icin yazildi. RF asfalti zaten "yol" olarak buluyor; RF'de filtre acik kalinca
+#   bitisik EV SIRALARINI "uzun + daginik" bulup yola aktariyordu (B3'te goruldu).
+#   Ders: bir yonteme gore ayarlanmis duzeltme, baska yontemde zarar verebilir.
+#   (YONTEM == "kural") ifadesi True/False uretir; parantez olmadan da ayni sey.
+WS_MIN_MESAFE_PX = 15     # px (4.5 m): iki bina merkezi en az bu kadar uzak olmali
 
 YOL_KAPAMA_R = 3           # px: yol uzerindeki arac/golge bosluklarini kapat
 YOL_DELIK_MAX_M2 = 50      # m2
@@ -105,7 +136,7 @@ serit = np.zeros_like(bina)
 print("=== SEKIL FILTRESI: binadan yola aktarilan parcalar ===")
 for p in measure.regionprops(etiket):
     uzunluk_m = p.axis_major_length * PIKSEL_M
-    if uzunluk_m > SERIT_UZUNLUK_M and p.solidity < SERIT_SOLIDITY:
+    if SEKIL_FILTRESI_ACIK and uzunluk_m > SERIT_UZUNLUK_M and p.solidity < SERIT_SOLIDITY:
         serit[etiket == p.label] = True
         print(f"  parca {p.label}: {p.area * PIKSEL_ALAN:.0f} m2, uzunluk {uzunluk_m:.0f} m, "
               f"solidity {p.solidity:.2f}")
@@ -176,9 +207,9 @@ for a, (baslik, maske) in zip(ax[1:], adimlar.items()):
     a.set_title(baslik)
 for a in ax:
     a.axis("off")
-plt.suptitle("Bina maskesi: adim adim temizlik", fontsize=14)
+plt.suptitle(f"Bina maskesi: adim adim temizlik  [{YONTEM}]", fontsize=14)
 plt.tight_layout()
-plt.savefig(FIG / "a4_1_bina_adimlar.png", dpi=80)
+plt.savefig(FIG / f"a4_1_bina_adimlar{EK}.png", dpi=80)
 
 fig, ax = plt.subplots(1, 2, figsize=(18, 8.5))
 ax[0].imshow(segmentation.mark_boundaries(rgb, bina_etiket, color=(1, 0, 0)))
@@ -189,7 +220,7 @@ ax[1].set_title("Yol maskesi (turuncu)")
 for a in ax:
     a.axis("off")
 plt.tight_layout()
-plt.savefig(FIG / "a4_2_sonuc.png", dpi=90)
+plt.savefig(FIG / f"a4_2_sonuc{EK}.png", dpi=90)
 
 print(f"Gorseller kaydedildi: {FIG}")
 plt.show()

@@ -245,7 +245,7 @@ sinif[bitki] = 1                            # koşulu sağlayan bütün pikselle
 Bu satırlar 9 milyon pikselin hepsini **tek seferde** işler, döngü yok. numpy'ın gücü bu. SQL'deki `UPDATE tablo SET sinif = 1 WHERE ...` ifadesinin piksel versiyonu gibi.
 
 ### Çıktı
-`data/processed/siniflandirma_kural.tif`: her pikselde 0–4 arası bir sınıf kodu.
+`data/processed/kural/siniflandirma.tif` (Bölüm B'den önce `data/processed/siniflandirma_kural.tif` idi): her pikselde 0–4 arası bir sınıf kodu.
 
 ![Sınıflandırma](figures/a3_1_siniflandirma.png)
 
@@ -349,7 +349,7 @@ SELECT sekil, COUNT(*), AVG(alan_m2) FROM binalar GROUP BY sekil;
 ![Vektörleştirme adımları](figures/a5_1_vektorlestirme_adimlari.png)
 
 ### Çıktı
-`outputs/vectors/binalar.gpkg`: **716 bina poligonu.**
+`outputs/vectors/kural/binalar.gpkg`: **716 bina poligonu.**
 
 ### Kullanılan kütüphaneler
 `rasterio.features` (raster → poligon), `shapely` (geometri işlemleri), `geopandas` (geometri tablosu, GPKG yazma), `sqlite3` (SQL sorgusu).
@@ -378,7 +378,7 @@ Bina bir **alandır**. Yol ise bir **ağdır**. "Toplam kaç km yol var?", "Bu k
 ![Yol adımları](figures/a6_1_iskelet_adimlari.png)
 
 ### Çıktı
-`outputs/vectors/yollar.gpkg`: **54 yol parçası, toplam 6,4 km.**
+`outputs/vectors/kural/yollar.gpkg`: **54 yol parçası, toplam 6,4 km.**
 
 ### Bölüm A'nın nihai haritası
 ![Harita](figures/a6_2_harita.png)

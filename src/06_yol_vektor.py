@@ -1,4 +1,4 @@
-"""
+﻿"""
 ADIM A6 - Yol maskesini ORTA HAT cizgilerine (LineString) cevirme
 =================================================================
 Binalar ALANDIR -> poligon (A5).  Yollar AGDIR -> cizgi (bu adim).
@@ -23,6 +23,7 @@ Adimlar:
   4. Sadelestirme + oznitelik: uzunluk, ortalama genislik (mesafe donusumunden).
 """
 import sqlite3
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -36,11 +37,19 @@ from shapely.geometry import LineString
 from skimage import morphology
 
 ROOT = Path(__file__).resolve().parent.parent
-GIRDI = ROOT / "data" / "processed" / "yol_maske.tif"
+
+# YONTEM SECIMI (B3) - aciklamasi 04_maske_temizleme.py'de. Kisaca:
+#   "kural" veya "rf"; parametre verilmezse "rf".
+YONTEM = sys.argv[1] if len(sys.argv) > 1 else "rf"
+if YONTEM not in ("kural", "rf", "sam"):
+    raise SystemExit(f"HATA: bilinmeyen yontem '{YONTEM}'. kural / rf / sam olmali.")
+GIRDI = ROOT / "data" / "processed" / YONTEM / "yol_maske.tif"
 GIRDI_RGB = ROOT / "data" / "raw" / "naip_aoi.tif"
-BINALAR = ROOT / "outputs" / "vectors" / "binalar.gpkg"
-CIKTI = ROOT / "outputs" / "vectors" / "yollar.gpkg"
+BINALAR = ROOT / "outputs" / "vectors" / YONTEM / "binalar.gpkg"
+CIKTI = ROOT / "outputs" / "vectors" / YONTEM / "yollar.gpkg"
 FIG = ROOT / "outputs" / "figures"
+EK = "" if YONTEM == "kural" else f"_{YONTEM}"
+print(f">>> YONTEM = {YONTEM}\n")
 
 # ---------------------------------------------------------------------------
 # PARAMETRELER
@@ -166,7 +175,7 @@ def ortalama_genislik(geom):
 final["uzunluk_m"] = final.geometry.length.round(1)
 final["genislik_m"] = final.geometry.apply(ortalama_genislik)
 final["yol_id"] = np.arange(1, len(final) + 1)
-final["yontem"] = "kural_tabanli"
+final["yontem"] = YONTEM
 final = final[["yol_id", "uzunluk_m", "genislik_m", "yontem", "geometry"]]
 
 print(f"4) Nihai: {len(final)} yol parcasi, toplam {final.uzunluk_m.sum() / 1000:.2f} km")
@@ -230,7 +239,7 @@ for a, (gdf, baslik, renk) in zip(ax[2:], [(ham, "3. Ham cizgiler (disler dahil)
 for a in ax:
     a.set_xticks([]), a.set_yticks([])
 plt.tight_layout()
-gorsel_kaydet(FIG / "a6_1_iskelet_adimlari.png", dpi=80)
+gorsel_kaydet(FIG / f"a6_1_iskelet_adimlari{EK}.png", dpi=80)
 
 # Ilk vektor harita: binalar + yollar
 fig, ax = plt.subplots(figsize=(13, 12))
@@ -242,12 +251,12 @@ final.plot(ax=ax, color="#ffd400", linewidth=2.0)
 ax.set_xlim(b.left, b.right)
 ax.set_ylim(b.bottom, b.top)
 ax.ticklabel_format(useOffset=False, style="plain")
-ax.set_title(f"Raster -> Vektor sonucu: binalar (kirmizi poligon) + "
+ax.set_title(f"[{YONTEM}] Raster -> Vektor sonucu: binalar (kirmizi poligon) + "
              f"yollar (sari cizgi, {final.uzunluk_m.sum() / 1000:.1f} km)")
 ax.set_xlabel("Dogu (m, UTM 17N)")
 ax.set_ylabel("Kuzey (m)")
 plt.tight_layout()
-gorsel_kaydet(FIG / "a6_2_harita.png", dpi=90)
+gorsel_kaydet(FIG / f"a6_2_harita{EK}.png", dpi=90)
 
 print(f"Gorseller kaydedildi: {FIG}")
 plt.show()

@@ -1,4 +1,4 @@
-"""
+﻿"""
 ADIM A5 - Bina maskesini VEKTORE (poligon) cevirme
 ==================================================
 Tezin cekirdek adimi: raster -> vektor.
@@ -26,6 +26,7 @@ GeoPackage nedir? Tek dosyalik bir SQLite veritabani. Icindeki katmanlar birer
 TABLO; geometriler bir sutun. Yani SQL ile sorgulanabilir (en altta ornek var).
 """
 import sqlite3
+import sys
 from pathlib import Path
 
 import geopandas as gpd
@@ -36,10 +37,18 @@ from rasterio.features import shapes
 from shapely.geometry import shape
 
 ROOT = Path(__file__).resolve().parent.parent
-GIRDI = ROOT / "data" / "processed" / "bina_etiket.tif"
+
+# YONTEM SECIMI (B3) - aciklamasi 04_maske_temizleme.py'de. Kisaca:
+#   "kural" veya "rf"; parametre verilmezse "rf".
+YONTEM = sys.argv[1] if len(sys.argv) > 1 else "rf"
+if YONTEM not in ("kural", "rf", "sam"):
+    raise SystemExit(f"HATA: bilinmeyen yontem '{YONTEM}'. kural / rf / sam olmali.")
+GIRDI = ROOT / "data" / "processed" / YONTEM / "bina_etiket.tif"
 GIRDI_RGB = ROOT / "data" / "raw" / "naip_aoi.tif"
-CIKTI = ROOT / "outputs" / "vectors" / "binalar.gpkg"
+CIKTI = ROOT / "outputs" / "vectors" / YONTEM / "binalar.gpkg"   # vectors/rf/binalar.gpkg
 FIG = ROOT / "outputs" / "figures"
+EK = "" if YONTEM == "kural" else f"_{YONTEM}"                  # gorsel adi eki
+print(f">>> YONTEM = {YONTEM}\n")
 CIKTI.parent.mkdir(parents=True, exist_ok=True)
 
 # ---------------------------------------------------------------------------
@@ -119,7 +128,7 @@ final["cevre_m"] = final.geometry.length.round(1)
 final["kompaktlik"] = (4 * np.pi * final.alan_m2 / final.cevre_m ** 2).round(3)
 final["dikdortgen_iou"] = iou.round(3)
 final["kose_sayisi"] = final.geometry.count_coordinates() - 1   # kapanis noktasi tekrar sayilmaz
-final["yontem"] = "kural_tabanli"
+final["yontem"] = YONTEM     # tabloda hangi yontemle uretildigi yazsin (karsilastirmada lazim)
 
 final = final[final.alan_m2 >= MIN_ALAN_M2].reset_index(drop=True)
 final["bina_id"] = np.arange(1, len(final) + 1)
@@ -183,20 +192,20 @@ for a, (gdf, baslik, renk) in zip(ax, [
     a.set_title(f"{baslik}\nort. {ort_kose:.0f} kose/bina")
     a.set_xticks([]), a.set_yticks([])
 plt.tight_layout()
-gorsel_kaydet(FIG / "a5_1_vektorlestirme_adimlari.png", dpi=90)
+gorsel_kaydet(FIG / f"a5_1_vektorlestirme_adimlari{EK}.png", dpi=90)
 
 fig, ax = plt.subplots(figsize=(13, 12))
 ax.imshow(rgb, extent=kapsam)
 final[final.sekil == "dikdortgen"].plot(ax=ax, facecolor="none", edgecolor="red", linewidth=0.8)
 final[final.sekil == "karmasik"].plot(ax=ax, facecolor="none", edgecolor="yellow", linewidth=0.8)
-ax.set_title(f"Nihai binalar: {len(final)} adet  (kirmizi = dikdortgen, sari = karmasik)")
+ax.set_title(f"[{YONTEM}] Nihai binalar: {len(final)} adet  (kirmizi = dikdortgen, sari = karmasik)")
 ax.set_xlim(b.left, b.right)
 ax.set_ylim(b.bottom, b.top)
 ax.ticklabel_format(useOffset=False, style="plain")   # 3.78e6 yerine tam koordinat yaz
 ax.set_xlabel("Dogu (m, UTM 17N)")
 ax.set_ylabel("Kuzey (m)")
 plt.tight_layout()
-gorsel_kaydet(FIG / "a5_2_binalar.png", dpi=90)
+gorsel_kaydet(FIG / f"a5_2_binalar{EK}.png", dpi=90)
 
 print(f"Gorseller kaydedildi: {FIG}")
 plt.show()
