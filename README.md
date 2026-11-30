@@ -28,7 +28,7 @@ RasterToVektor/
 ## Kurulum (PyCharm)
 1. PyCharm → **Open** → bu klasörü seç
 2. Settings → Project → **Python Interpreter** → Add Interpreter → **Virtualenv** → Base: Python 3.13 → konum: `.venv`
-3. PyCharm terminalinde: `pip install -r requirements.txt`
+3. PyCharm terminalinde: `python -m pip install -r requirements.txt`. Bölüm C için `requirements.txt` içindeki PyTorch notuna bak.
 4. `src/01_naip_indir.py` → sağ tık → **Run**
 
 ---
@@ -46,20 +46,23 @@ RasterToVektor/
 | A6 | `06_yol_vektor.py` ✅ | `skeletonize` → orta hat → `LineString` | Yol bir **ağdır**. Poligon değil, orta hat çizgisi gerekir |
 | A7 | → `outputs/vectors/` ✅ | `binalar.gpkg`, `yollar.gpkg` | **İlk somut vektör çıktı** |
 
+> Bölüm B'den itibaren 04–06 scriptleri bir **yöntem parametresi** alır: `kural`, `rf` veya `sam`
+> (PyCharm: Run → Edit Configurations → Script parameters). Her yöntem kendi alt klasörüne yazar:
+> `data/processed/<yontem>/`, `outputs/vectors/<yontem>/`. Ayrıntılı anlatım: `outputs/ANLATIM_Bolum_B.md`
+
 ### Bölüm B — Makine Öğrenmesi (ML)
-| # | Ne yapılır | Neden |
-|---|---|---|
-| B1 | Eğitim örnekleri: her sınıftan elle çizilmiş küçük poligonlar | Model kuralları kendisi öğrensin diye, eşikleri elle yazmak yerine |
-| B2 | Öznitelikler: bantlar + doku (yerel std, kenar) | ML'de modelin başarısını büyük ölçüde öznitelik seçimi belirler |
-| B3 | **Random Forest** (scikit-learn) ile piksel sınıflandırma | Hızlı, az veriyle çalışıyor, hangi özniteliğin önemli olduğunu gösteriyor |
-| B4 | Aynı A4–A6 hattından vektöre çevirme | Sadece sınıflandırıcı değişir, böylece adil bir karşılaştırma olur |
+| # | Script | Ne yapılır | Neden |
+|---|---|---|---|
+| B1 | `07_egitim_kontrol.py` ✅ | QGIS'te çizilen 91 eğitim poligonunun kontrolü (`data/egitim/egitim.gpkg`) | Çöp girerse çöp çıkar: dengesizlik ve eksik sınıf modeli sessizce bozar |
+| B2 | `08_rf_siniflandirma.py` ✅ | 11 öznitelik, **Random Forest**, poligon bazlı test (doğruluk %91,4, makro F1 0,92) | Eşikleri model kendisi öğrenir; poligon bazlı test uzamsal sızıntıyı önler |
+| B3 | `04`–`06` `rf` + `09_yontem_karsilastirma.py` ✅ | RF sonucu aynı hattan vektöre çevrilir, yöntemler karşılaştırılır | Sadece sınıflandırıcı değişir, böylece adil bir karşılaştırma olur |
 
 ### Bölüm C — Derin Öğrenme (DL)
-| # | Ne yapılır | Neden |
-|---|---|---|
-| C1 | Hazır model: **SAM** (`segment-geospatial`) ile bina segmentasyonu | Eğitim yapmadan DL'in gücünü görmek için |
-| C2 | (İleri) Küçük bir **U-Net** eğitimi, etiket olarak Microsoft Building Footprints | Piksel yerine şekil ve bağlamı öğrenen model |
-| C3 | Klasik, ML ve DL karşılaştırması | Tezin ana katkısı bu karşılaştırma |
+| # | Script | Ne yapılır | Neden |
+|---|---|---|---|
+| C1 | `10_sam_bina.py` ✅ + `05` `sam` | **Hibrit RF + SAM:** RF binaları SAM'e istem olur, SAM keskin sınır çizer (CPU, ~5 dk) | Eğitim yapmadan bir temel modelin (foundation model) gücünü kullanmak için |
+| C2 | `09_yontem_karsilastirma.py` ✅ | Kural, RF ve RF+SAM karşılaştırması | Tezin ana katkısı bu karşılaştırma |
+| C3 | — | (İleri) U-Net ince ayarı / LangSAM metin istemi | GPU gerektirir; gelecek çalışma |
 
 ### Bölüm D — Doğruluk değerlendirmesi
 - Referans veri: Microsoft Building Footprints ve OpenStreetMap yolları
